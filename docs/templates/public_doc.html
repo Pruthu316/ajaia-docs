@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ doc.title }} · Ajaia Docs</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .topbar {
+      max-width: 800px;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+      text-decoration: none;
+    }
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #2563eb;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+    .paper {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 2.75rem 3.25rem 3.25rem;
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.08);
+    }
+    h1.doc-title {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.4rem;
+    }
+    .meta {
+      font-size: 0.82rem;
+      color: #64748b;
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .content {
+      font: 17px/1.78 Georgia, "Times New Roman", serif;
+      color: #1e293b;
+      word-wrap: break-word;
+    }
+    .content h1, .content h2 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      margin: 1.2rem 0 0.5rem;
+    }
+    .content p { margin-bottom: 0.85rem; }
+    .content ul, .content ol { padding-left: 1.6rem; margin-bottom: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="/">Ajaia Docs</a>
+    <span class="badge">Public Read-Only Link</span>
+  </div>
+  <article class="paper">
+    <h1 class="doc-title">{{ doc.title }}</h1>
+    <div class="meta">Shared by <strong>{{ doc.owner }}</strong></div>
+    <div class="content">{{ doc.content|safe }}</div>
+  </article>
+</body>
+</html>

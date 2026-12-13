@@ -1,0 +1,1231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if doc %}{{ doc.title }} · {% endif %}Ajaia Docs</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --sidebar-bg: #0f172a;
+      --sidebar-hover: rgba(255, 255, 255, 0.08);
+      --sidebar-active: rgba(37, 99, 235, 0.24);
+      --sidebar-border: rgba(255, 255, 255, 0.08);
+      --sidebar-text: #e2e8f0;
+      --sidebar-muted: #94a3b8;
+
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --ring: rgba(37, 99, 235, 0.18);
+
+      --success-bg: #ecfdf5;
+      --success-text: #047857;
+      --warn-bg: #fffbeb;
+      --warn-text: #b45309;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 15px;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 10%, rgba(37, 99, 235, 0.05) 0%, transparent 40%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    aside {
+      width: 288px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%);
+      color: var(--sidebar-text);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      border-right: 1px solid var(--sidebar-border);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.25rem 1rem;
+      border-bottom: 1px solid var(--sidebar-border);
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+
+    .brand-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+    }
+
+    .sidebar-actions {
+      padding: 1rem 1.15rem 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .btn-new {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.68rem 1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+    }
+
+    .btn-new:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-new:active {
+      transform: scale(0.98);
+    }
+
+    .import-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px dashed rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      padding: 0.7rem 0.75rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .import-box:hover {
+      border-color: rgba(96, 165, 250, 0.45);
+    }
+
+    .import-label {
+      font-size: 0.74rem;
+      color: var(--sidebar-muted);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .import-box input[type="file"] {
+      width: 100%;
+      font-size: 0.74rem;
+      color: var(--sidebar-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .import-box input[type="file"]::file-selector-button {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 0.24rem 0.55rem;
+      margin-right: 0.5rem;
+      font-size: 0.74rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .import-box input[type="file"]::file-selector-button:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-import {
+      width: 100%;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      font-family: inherit;
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-import:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .sidebar-search {
+      padding: 0 1.15rem 0.4rem;
+    }
+
+    .sidebar-search input {
+      width: 100%;
+      padding: 0.48rem 0.75rem;
+      font-size: 0.82rem;
+      font-family: inherit;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .sidebar-search input::placeholder {
+      color: var(--sidebar-muted);
+    }
+
+    .sidebar-search input:focus {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(96, 165, 250, 0.5);
+    }
+
+    .sidebar-lists {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.4rem 0.75rem 1rem;
+    }
+
+    .sidebar-lists::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-lists::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+    }
+
+    .nav-section-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--sidebar-muted);
+      padding: 0.75rem 0.6rem 0.4rem;
+    }
+
+    .doc-link {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.52rem 0.65rem;
+      border-radius: 8px;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      font-size: 0.86rem;
+      transition: background 0.15s ease, color 0.15s ease;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+
+    .doc-link:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .doc-link.active {
+      background: var(--sidebar-active);
+      border-color: rgba(96, 165, 250, 0.25);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .doc-link svg {
+      flex-shrink: 0;
+      opacity: 0.65;
+    }
+
+    .doc-link.active svg {
+      opacity: 1;
+      color: #60a5fa;
+    }
+
+    .doc-link-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .doc-owner-tag {
+      font-size: 0.68rem;
+      color: var(--sidebar-muted);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.1rem 0.42rem;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .nav-empty {
+      font-size: 0.8rem;
+      color: var(--sidebar-muted);
+      padding: 0.35rem 0.65rem;
+      font-style: italic;
+    }
+
+    .sidebar-footer {
+      padding: 0.9rem 1.15rem;
+      border-top: 1px solid var(--sidebar-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: rgba(0, 0, 0, 0.2);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #1e293b, #334155);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #93c5fd;
+      font-weight: 600;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .username {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-signout {
+      padding: 0.38rem 0.65rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--sidebar-muted);
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-signout:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .error {
+      margin: 1rem auto 0;
+      width: min(840px, calc(100% - 2rem));
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 10px;
+    }
+
+    .error:empty {
+      display: none;
+    }
+
+    .toolbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1.5rem;
+    }
+
+    #bar {
+      max-width: 840px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .tool-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+
+    #bar button[data-c] {
+      padding: 0.34rem 0.62rem;
+      font-size: 0.82rem;
+      font-family: inherit;
+      color: #334155;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    #bar button[data-c]:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-ai {
+      padding: 0.38rem 0.75rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #4f46e5;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-ai:hover {
+      background: #e0e7ff;
+    }
+
+    .toolbar-spacer {
+      flex: 1;
+    }
+
+    .save-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    #status {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success-text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    #status[data-state="unsaved"] {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    #status[data-state="error"] {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    #save {
+      padding: 0.46rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+
+    #save:hover {
+      background: var(--primary-hover);
+    }
+
+    #save:active {
+      transform: scale(0.97);
+    }
+
+    .btn-delete {
+      padding: 0.46rem 0.85rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--danger-text);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-delete:hover {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .ai-bar {
+      max-width: 840px;
+      margin: 0.6rem auto 0;
+      display: none;
+      gap: 0.5rem;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid #c7d2fe;
+      border-radius: 10px;
+      padding: 0.5rem 0.65rem;
+    }
+
+    .ai-bar.open {
+      display: flex;
+    }
+
+    .ai-bar input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+    }
+
+    .ai-bar button {
+      padding: 0.4rem 0.8rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #fff;
+      background: #4f46e5;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .ai-bar button:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .editor-container {
+      width: 100%;
+      max-width: 840px;
+      margin: 1.85rem auto 3.5rem;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .paper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2.75rem 3.25rem 3.25rem;
+      box-shadow:
+        0 1px 3px rgba(15, 23, 42, 0.04),
+        0 16px 32px -12px rgba(15, 23, 42, 0.07);
+    }
+
+    .doc-header {
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.6rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    #title {
+      width: 100%;
+      font-size: 2.05rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      font-family: inherit;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0.15rem 0;
+    }
+
+    #title::placeholder {
+      color: #cbd5e1;
+    }
+
+    .doc-meta {
+      margin-top: 0.45rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    #body {
+      min-height: 55vh;
+      font: 17px/1.78 Georgia, "Times New Roman", serif;
+      color: #1e293b;
+      outline: none;
+      word-wrap: break-word;
+    }
+
+    #body h1 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin: 1.3rem 0 0.6rem;
+      color: var(--text);
+    }
+
+    #body h2 {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 1.15rem 0 0.5rem;
+      color: var(--text);
+    }
+
+    #body p {
+      margin-bottom: 0.85rem;
+    }
+
+    #body ul, #body ol {
+      padding-left: 1.6rem;
+      margin-bottom: 0.9rem;
+    }
+
+    #body li {
+      margin-bottom: 0.3rem;
+    }
+
+    .share-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.3rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .share-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .share-header svg {
+      color: var(--primary);
+    }
+
+    .share-form {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .share-form input {
+      flex: 1;
+      min-width: 180px;
+      padding: 0.58rem 0.88rem;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .share-form input:focus {
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--ring);
+    }
+
+    .share-form button {
+      padding: 0.58rem 1.05rem;
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #fff;
+      background: #0f172a;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .share-form button:hover {
+      background: #1e293b;
+    }
+
+    .shared-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.22rem 0.65rem;
+      background: var(--primary-soft);
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .link-divider {
+      border: none;
+      border-top: 1px solid #f1f5f9;
+      margin: 0.2rem 0;
+    }
+
+    .link-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .link-status {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .link-status strong.is-public {
+      color: var(--success-text);
+    }
+
+    .link-status strong.is-private {
+      color: #475569;
+    }
+
+    .btn-toggle-link {
+      padding: 0.42rem 0.85rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-toggle-link.make-public {
+      background: var(--primary-soft);
+      color: #1d4ed8;
+      border: 1px solid #dbeafe;
+    }
+
+    .btn-toggle-link.make-public:hover {
+      background: #dbeafe;
+    }
+
+    .btn-toggle-link.make-private {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+    }
+
+    .btn-toggle-link.make-private:hover {
+      background: #fee2e2;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+
+    .empty-card {
+      text-align: center;
+      max-width: 26rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.75rem 2.25rem;
+      box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.08);
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 1.15rem;
+      border-radius: 15px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-card h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 820px) {
+      body {
+        flex-direction: column;
+      }
+      aside {
+        width: 100%;
+        height: auto;
+        position: static;
+      }
+      .paper {
+        padding: 1.75rem 1.35rem 2.5rem;
+      }
+      #title {
+        font-size: 1.55rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="sidebar-brand">
+      <a class="brand-link" href="/">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <span class="brand-name">Ajaia Docs</span>
+      </a>
+      <span class="brand-pill">v1.0</span>
+    </div>
+
+    <div class="sidebar-actions">
+      <form method="post" action="/new/">
+        {% csrf_token %}
+        <button class="btn-new" type="submit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          New document
+        </button>
+      </form>
+
+      <form class="import-box" method="post" action="/upload/" enctype="multipart/form-data">
+        {% csrf_token %}
+        <span class="import-label">Import .txt or .md (max 1 MB)</span>
+        <input type="file" name="file" accept=".txt,.md" required>
+        <button class="btn-import" type="submit">Import file</button>
+      </form>
+    </div>
+
+    <div class="sidebar-search">
+      <input type="search" id="doc-filter" placeholder="Filter documents..." aria-label="Filter documents">
+    </div>
+
+    <nav class="sidebar-lists" aria-label="Documents">
+      <div class="nav-section-title">My documents</div>
+      {% for d in owned %}
+        <a class="doc-link {% if doc and doc.pk == d.pk %}active{% endif %}" href="/d/{{ d.pk }}/">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span class="doc-link-text">{{ d.title }}</span>
+        </a>
+      {% empty %}
+        <p class="nav-empty">None yet.</p>
+      {% endfor %}
+
+      <div class="nav-section-title">Shared with me</div>
+      {% for d in shared %}
+        <a class="doc-link {% if doc and doc.pk == d.pk %}active{% endif %}" href="/d/{{ d.pk }}/">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span class="doc-link-text">{{ d.title }}</span>
+          <span class="doc-owner-tag">{{ d.owner }}</span>
+        </a>
+      {% empty %}
+        <p class="nav-empty">Nothing shared.</p>
+      {% endfor %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="avatar">{{ user.username|slice:":1" }}</div>
+        <span class="username">{{ user.username }}</span>
+      </div>
+      <form method="post" action="/logout/">
+        {% csrf_token %}
+        <button class="btn-signout" type="submit">Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main>
+    <p class="error" role="alert">{{ error }}</p>
+
+    {% if doc %}
+      <div class="toolbar-wrap">
+        <div id="bar">
+          <div class="tool-group">
+            <button type="button" data-c="bold" title="Bold"><b>B</b></button>
+            <button type="button" data-c="italic" title="Italic"><i>I</i></button>
+            <button type="button" data-c="underline" title="Underline"><u>U</u></button>
+          </div>
+          <div class="tool-group">
+            <button type="button" data-c="formatBlock" data-v="h1">H1</button>
+            <button type="button" data-c="formatBlock" data-v="h2">H2</button>
+            <button type="button" data-c="formatBlock" data-v="p">Normal</button>
+          </div>
+          <div class="tool-group">
+            <button type="button" data-c="insertUnorderedList">Bullets</button>
+            <button type="button" data-c="insertOrderedList">Numbers</button>
+          </div>
+
+          <button type="button" class="btn-ai" id="ai-toggle">✨ AI</button>
+
+          <div class="toolbar-spacer"></div>
+
+          <div class="save-controls">
+            <span id="status" role="status" data-state="saved">Saved</span>
+            <button type="button" id="save">Save</button>
+            {% if doc.owner == user %}
+              <form method="post" action="/d/{{ doc.pk }}/delete/" onsubmit="return confirm('Permanently delete this document?');" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-delete">Delete</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="ai-bar" id="ai-bar">
+          <input type="text" id="ai-prompt" placeholder="Ask AI to write or edit selected text (e.g., 'Fix grammar' or 'Write an intro')...">
+          <button type="button" id="ai-run">Generate</button>
+        </div>
+      </div>
+
+      <div class="editor-container">
+        <article class="paper">
+          <div class="doc-header">
+            <input id="title" value="{{ doc.title }}" maxlength="120" aria-label="Title" placeholder="Untitled document">
+            <div class="doc-meta">
+              <span>Owner: <strong>{{ doc.owner }}</strong></span>
+              <span>·</span>
+              <span id="word-count">0 words</span>
+              <span>·</span>
+              <span>Press Ctrl/⌘ + S to save</span>
+            </div>
+          </div>
+
+          <div id="body" contenteditable="true">{{ doc.content|safe }}</div>
+        </article>
+
+        {% if doc.owner == user %}
+          <section class="share-card">
+            <div class="share-header">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+              </svg>
+              Share document
+            </div>
+
+            <form class="share-form" method="post" action="/d/{{ doc.pk }}/share/">
+              {% csrf_token %}
+              <input name="username" placeholder="Enter username (e.g. bob)" required>
+              <button type="submit">Share with edit access</button>
+            </form>
+
+            <div class="shared-list">
+              <span>Shared with:</span>
+              {% for u in doc.shared_with.all %}
+                <span class="user-chip">{{ u }}</span>
+              {% empty %}
+                <span>no one yet</span>
+              {% endfor %}
+            </div>
+
+            <hr class="link-divider">
+
+            <div class="link-row">
+              <div class="link-status">
+                Link access:
+                {% if doc.is_public %}
+                  <strong class="is-public">Public (anyone with link can view)</strong>
+                {% else %}
+                  <strong class="is-private">Private (only you & shared users)</strong>
+                {% endif %}
+              </div>
+              <form method="post" action="/d/{{ doc.pk }}/toggle-link/">
+                {% csrf_token %}
+                <button type="submit" class="btn-toggle-link {% if doc.is_public %}make-private{% else %}make-public{% endif %}">
+                  {% if doc.is_public %}Make Private{% else %}Make Public Link{% endif %}
+                </button>
+              </form>
+            </div>
+
+            {% if doc.is_public and doc.public_url %}
+              <div class="share-form">
+                <input id="share-link-input" type="text" readonly value="{{ doc.public_url }}">
+                <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('share-link-input').value); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy link', 1500);">
+                  Copy link
+                </button>
+              </div>
+            {% endif %}
+          </section>
+        {% endif %}
+      </div>
+
+      <script>
+        const $ = id => document.getElementById(id);
+        let version = {{ doc.version }}, changes = 0, saved = 0, busy = false, savedRange = null;
+
+        const updateWordCount = () => {
+          const text = ($("body").innerText || "").trim();
+          const words = text ? text.split(/\s+/).length : 0;
+          $("word-count").textContent = words === 1 ? "1 word" : `${words} words`;
+        };
+        updateWordCount();
+
+        const setStatus = (text, state) => {
+          const el = $("status");
+          el.textContent = text;
+          el.dataset.state = state;
+        };
+
+        const touch = () => {
+          changes++;
+          setStatus("Unsaved changes", "unsaved");
+          updateWordCount();
+        };
+
+        $("body").oninput = $("title").oninput = touch;
+        $("body").onpaste = e => {
+          e.preventDefault();
+          document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+        };
+
+        document.querySelectorAll("[data-c]").forEach(b => {
+          b.onmousedown = e => e.preventDefault();
+          b.onclick = () => {
+            $("body").focus();
+            document.execCommand(b.dataset.c, false, b.dataset.v);
+            touch();
+          };
+        });
+
+        /* AI Write / Edit */
+        $("ai-toggle").onmousedown = e => {
+          e.preventDefault();
+          const sel = window.getSelection();
+          if (sel.rangeCount > 0 && $("body").contains(sel.anchorNode)) {
+            savedRange = sel.getRangeAt(0).cloneRange();
+          } else {
+            savedRange = null;
+          }
+        };
+
+        $("ai-toggle").onclick = () => {
+          $("ai-bar").classList.toggle("open");
+          if ($("ai-bar").classList.contains("open")) $("ai-prompt").focus();
+        };
+
+        async function runAI() {
+          const prompt = $("ai-prompt").value.trim();
+          if (!prompt) return;
+          const selected_text = savedRange ? savedRange.toString() : "";
+          $("ai-run").disabled = true;
+          $("ai-run").textContent = "Thinking...";
+          try {
+            const r = await fetch("/ai/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value
+              },
+              body: JSON.stringify({ prompt, selected_text })
+            });
+            const data = await r.json();
+            if (!r.ok) throw new Error(data.error || "AI request failed");
+
+            $("body").focus();
+            if (savedRange) {
+              const sel = window.getSelection();
+              sel.removeAllRanges();
+              sel.addRange(savedRange);
+            }
+            document.execCommand("insertText", false, data.result);
+            touch();
+            $("ai-prompt").value = "";
+            $("ai-bar").classList.remove("open");
+          } catch (e) {
+            setStatus("AI error: " + e.message, "error");
+          }
+          $("ai-run").disabled = false;
+          $("ai-run").textContent = "Generate";
+        }
+
+        $("ai-run").onclick = runAI;
+        $("ai-prompt").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); runAI(); } };
+
+        /* Save */
+        async function save() {
+          if (busy) return;
+          busy = true;
+          const at = changes;
+          try {
+            const r = await fetch("/d/{{ doc.pk }}/save/", {
+              method: "POST",
+              headers: { "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value },
+              body: JSON.stringify({ title: $("title").value, content: $("body").innerHTML, version })
+            });
+            const data = await r.json();
+            if (!r.ok) throw new Error(data.error);
+            version = data.version;
+            saved = at;
+            if (changes === saved) {
+              setStatus("Saved", "saved");
+            } else {
+              setStatus("Unsaved changes", "unsaved");
+            }
+          } catch (e) {
+            setStatus("Not saved. " + e.message, "error");
+          }
+          busy = false;
+        }
+
+        $("save").onclick = save;
+        onkeydown = e => {
+          if ((e.ctrlKey || e.metaKey) && e.key === "s") {
+            e.preventDefault();
+            save();
+          }
+        };
+        onbeforeunload = e => {
+          if (changes !== saved) e.preventDefault();
+        };
+      </script>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-card">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <line x1="9" y1="15" x2="15" y2="15"/>
+            </svg>
+          </div>
+          <h2>Welcome to Ajaia Docs</h2>
+          <p>Create a new document, import a .txt or .md file, or pick one from the sidebar to start writing.</p>
+          <form method="post" action="/new/">
+            {% csrf_token %}
+            <button class="btn-new" type="submit">Create your first document</button>
+          </form>
+        </div>
+      </div>
+    {% endif %}
+  </main>
+
+  <script>
+    const filterInput = document.getElementById("doc-filter");
+    if (filterInput) {
+      filterInput.addEventListener("input", e => {
+        const q = e.target.value.toLowerCase();
+        document.querySelectorAll(".doc-link").forEach(link => {
+          link.style.display = link.textContent.toLowerCase().includes(q) ? "flex" : "none";
+        });
+      });
+    }
+  </script>
+</body>
+</html>
